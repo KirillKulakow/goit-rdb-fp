@@ -1,0 +1,305 @@
+CREATE SCHEMA pandemic;
+USE pandemic;
+
+CREATE TABLE `countries` (
+  `id` INT PRIMARY KEY AUTO_INCREMENT,
+  `country_name` VARCHAR(255) NOT NULL,
+  `country_code` VARCHAR(10),
+  UNIQUE KEY `idx_country_code` (`country_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `diseases` (
+  `id` INT PRIMARY KEY AUTO_INCREMENT,
+  `disease_name` VARCHAR(100) NOT NULL,
+  `disease_code` VARCHAR(50),
+  UNIQUE KEY `idx_disease_name` (`disease_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `disease_cases` (
+  `country_id` INT NOT NULL,
+  `disease_id` INT NOT NULL,
+  `year` INT NOT NULL,
+  `number_of_cases` DECIMAL(15,2) DEFAULT NULL,
+  PRIMARY KEY (`country_id`, `disease_id`, `year`),
+  FOREIGN KEY (`country_id`) REFERENCES `countries`(`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`disease_id`) REFERENCES `diseases`(`id`) ON DELETE CASCADE,
+  INDEX `idx_year` (`year`),
+  INDEX `idx_country_disease` (`country_id`, `disease_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+INSERT INTO `countries` (`country_name`, `country_code`)
+SELECT DISTINCT `Entity`, `Code`
+FROM `infectious_cases`
+WHERE `Entity` IS NOT NULL
+ORDER BY `Entity`;
+
+INSERT INTO `diseases` (`disease_name`, `disease_code`) VALUES
+('Yaws', 'YAWS'),
+('Polio', 'POLIO'),
+('Guinea Worm', 'GUINEA_WORM'),
+('Rabies', 'RABIES'),
+('Malaria', 'MALARIA'),
+('HIV', 'HIV'),
+('Tuberculosis', 'TB'),
+('Smallpox', 'SMALLPOX'),
+('Cholera', 'CHOLERA');
+
+-- Yaws
+INSERT INTO `disease_cases` (`country_id`, `disease_id`, `year`, `number_of_cases`)
+SELECT 
+    c.id,
+    d.id,
+    ic.`Year`,
+    CAST(NULLIF(TRIM(ic.`Number_yaws`), '') AS DECIMAL(15,2))
+FROM `infectious_cases` ic
+JOIN `countries` c ON ic.`Entity` = c.`country_name` AND 
+                      (ic.`Code` = c.`country_code` OR (ic.`Code` IS NULL AND c.`country_code` IS NULL))
+JOIN `diseases` d ON d.`disease_name` = 'Yaws'
+WHERE ic.`Number_yaws` IS NOT NULL AND ic.`Number_yaws` != '';
+
+-- Polio
+INSERT INTO `disease_cases` (`country_id`, `disease_id`, `year`, `number_of_cases`)
+SELECT 
+    c.id,
+    d.id,
+    ic.`Year`,
+    ic.`polio_cases`
+FROM `infectious_cases` ic
+JOIN `countries` c ON ic.`Entity` = c.`country_name` AND 
+                      (ic.`Code` = c.`country_code` OR (ic.`Code` IS NULL AND c.`country_code` IS NULL))
+JOIN `diseases` d ON d.`disease_name` = 'Polio'
+WHERE ic.`polio_cases` IS NOT NULL;
+
+-- Guinea Worm
+INSERT INTO `disease_cases` (`country_id`, `disease_id`, `year`, `number_of_cases`)
+SELECT 
+    c.id,
+    d.id,
+    ic.`Year`,
+    ic.`cases_guinea_worm`
+FROM `infectious_cases` ic
+JOIN `countries` c ON ic.`Entity` = c.`country_name` AND 
+                      (ic.`Code` = c.`country_code` OR (ic.`Code` IS NULL AND c.`country_code` IS NULL))
+JOIN `diseases` d ON d.`disease_name` = 'Guinea Worm'
+WHERE ic.`cases_guinea_worm` IS NOT NULL;
+
+-- Rabies
+INSERT INTO `disease_cases` (`country_id`, `disease_id`, `year`, `number_of_cases`)
+SELECT 
+    c.id,
+    d.id,
+    ic.`Year`,
+    CAST(NULLIF(TRIM(ic.`Number_rabies`), '') AS DECIMAL(15,2))
+FROM `infectious_cases` ic
+JOIN `countries` c ON ic.`Entity` = c.`country_name` AND 
+                      (ic.`Code` = c.`country_code` OR (ic.`Code` IS NULL AND c.`country_code` IS NULL))
+JOIN `diseases` d ON d.`disease_name` = 'Rabies'
+WHERE ic.`Number_rabies` IS NOT NULL AND ic.`Number_rabies` != '';
+
+-- Malaria
+INSERT INTO `disease_cases` (`country_id`, `disease_id`, `year`, `number_of_cases`)
+SELECT 
+    c.id,
+    d.id,
+    ic.`Year`,
+    CAST(NULLIF(TRIM(ic.`Number_malaria`), '') AS DECIMAL(15,2))
+FROM `infectious_cases` ic
+JOIN `countries` c ON ic.`Entity` = c.`country_name` AND 
+                      (ic.`Code` = c.`country_code` OR (ic.`Code` IS NULL AND c.`country_code` IS NULL))
+JOIN `diseases` d ON d.`disease_name` = 'Malaria'
+WHERE ic.`Number_malaria` IS NOT NULL AND ic.`Number_malaria` != '';
+
+-- HIV
+INSERT INTO `disease_cases` (`country_id`, `disease_id`, `year`, `number_of_cases`)
+SELECT 
+    c.id,
+    d.id,
+    ic.`Year`,
+    CAST(NULLIF(TRIM(ic.`Number_hiv`), '') AS DECIMAL(15,2))
+FROM `infectious_cases` ic
+JOIN `countries` c ON ic.`Entity` = c.`country_name` AND 
+                      (ic.`Code` = c.`country_code` OR (ic.`Code` IS NULL AND c.`country_code` IS NULL))
+JOIN `diseases` d ON d.`disease_name` = 'HIV'
+WHERE ic.`Number_hiv` IS NOT NULL AND ic.`Number_hiv` != '';
+
+-- Tuberculosis
+INSERT INTO `disease_cases` (`country_id`, `disease_id`, `year`, `number_of_cases`)
+SELECT 
+    c.id,
+    d.id,
+    ic.`Year`,
+    CAST(NULLIF(TRIM(ic.`Number_tuberculosis`), '') AS DECIMAL(15,2))
+FROM `infectious_cases` ic
+JOIN `countries` c ON ic.`Entity` = c.`country_name` AND 
+                      (ic.`Code` = c.`country_code` OR (ic.`Code` IS NULL AND c.`country_code` IS NULL))
+JOIN `diseases` d ON d.`disease_name` = 'Tuberculosis'
+WHERE ic.`Number_tuberculosis` IS NOT NULL AND ic.`Number_tuberculosis` != '';
+
+-- Smallpox
+INSERT INTO `disease_cases` (`country_id`, `disease_id`, `year`, `number_of_cases`)
+SELECT 
+    c.id,
+    d.id,
+    ic.`Year`,
+    CAST(NULLIF(TRIM(ic.`Number_smallpox`), '') AS DECIMAL(15,2))
+FROM `infectious_cases` ic
+JOIN `countries` c ON ic.`Entity` = c.`country_name` AND 
+                      (ic.`Code` = c.`country_code` OR (ic.`Code` IS NULL AND c.`country_code` IS NULL))
+JOIN `diseases` d ON d.`disease_name` = 'Smallpox'
+WHERE ic.`Number_smallpox` IS NOT NULL AND ic.`Number_smallpox` != '';
+
+-- Cholera
+INSERT INTO `disease_cases` (`country_id`, `disease_id`, `year`, `number_of_cases`)
+SELECT 
+    c.id,
+    d.id,
+    ic.`Year`,
+    CAST(NULLIF(TRIM(ic.`Number_cholera_cases`), '') AS DECIMAL(15,2))
+FROM `infectious_cases` ic
+JOIN `countries` c ON ic.`Entity` = c.`country_name` AND 
+                      (ic.`Code` = c.`country_code` OR (ic.`Code` IS NULL AND c.`country_code` IS NULL))
+JOIN `diseases` d ON d.`disease_name` = 'Cholera'
+WHERE ic.`Number_cholera_cases` IS NOT NULL AND ic.`Number_cholera_cases` != '';
+
+SELECT COUNT(*) FROM infectious_cases;
+
+SELECT 
+    Entity,
+    Code,
+    AVG(CAST(Number_rabies AS DECIMAL(15,2))) as avg_rabies,
+    MIN(CAST(Number_rabies AS DECIMAL(15,2))) as min_rabies,
+    MAX(CAST(Number_rabies AS DECIMAL(15,2))) as max_rabies,
+    SUM(CAST(Number_rabies AS DECIMAL(15,2))) as sum_rabies
+FROM infectious_cases
+WHERE Number_rabies IS NOT NULL 
+    AND Number_rabies != ''
+    AND Number_rabies REGEXP '^[0-9]+\.?[0-9]*$'
+GROUP BY Entity, Code
+ORDER BY avg_rabies DESC
+LIMIT 10;
+
+SELECT 
+    c.country_name,
+    c.country_code,
+    AVG(dc.number_of_cases) as avg_rabies,
+    MIN(dc.number_of_cases) as min_rabies,
+    MAX(dc.number_of_cases) as max_rabies,
+    SUM(dc.number_of_cases) as sum_rabies
+FROM disease_cases dc
+JOIN countries c ON dc.country_id = c.id
+JOIN diseases d ON dc.disease_id = d.id
+WHERE d.disease_name = 'rabies'
+    AND dc.number_of_cases IS NOT NULL
+GROUP BY c.id, c.country_name, c.country_code
+ORDER BY avg_rabies DESC
+LIMIT 10;
+
+SELECT 
+    Entity,
+    Code,
+    Year,
+    MAKEDATE(Year, 1) as year_date,
+    CURDATE() as today_date,
+    TIMESTAMPDIFF(YEAR, MAKEDATE(Year, 1), CURDATE()) as year_difference
+FROM infectious_cases
+LIMIT 20;
+
+SELECT DISTINCT
+    c.country_name,
+    c.country_code,
+    dc.year,
+    MAKEDATE(dc.year, 1) as year_date,
+    CURDATE() as today_date,
+    TIMESTAMPDIFF(YEAR, MAKEDATE(dc.year, 1), CURDATE()) as year_difference
+FROM disease_cases dc
+JOIN countries c ON dc.country_id = c.id
+ORDER BY dc.year DESC
+LIMIT 20;
+
+
+
+DELIMITER $$
+
+DROP FUNCTION IF EXISTS calculate_year_difference$$
+
+CREATE FUNCTION calculate_year_difference(input_year INT)
+RETURNS INT
+DETERMINISTIC
+BEGIN
+    DECLARE year_date DATE;
+    DECLARE difference INT;
+    
+    SET year_date = MAKEDATE(input_year, 1);
+    
+    SET difference = TIMESTAMPDIFF(YEAR, year_date, CURDATE());
+    
+    RETURN difference;
+END$$
+
+DELIMITER ;
+
+SELECT 
+    Entity,
+    Code,
+    Year,
+    calculate_year_difference(Year) as years_ago
+FROM infectious_cases
+LIMIT 20;
+
+
+DELIMITER $$
+
+DROP FUNCTION IF EXISTS calculate_disease_rate$$
+
+CREATE FUNCTION calculate_disease_rate(
+    yearly_cases DECIMAL(15,2),
+    period_divider INT
+)
+RETURNS DECIMAL(15,2)
+DETERMINISTIC
+BEGIN
+    DECLARE rate DECIMAL(15,2);
+    
+    IF yearly_cases IS NULL OR period_divider = 0 THEN
+        RETURN NULL;
+    END IF;
+    
+    SET rate = yearly_cases / period_divider;
+    
+    RETURN ROUND(rate, 2);
+END$$
+
+DELIMITER ;
+
+SELECT 
+    Entity,
+    Code,
+    Year,
+    Number_rabies,
+    calculate_disease_rate(CAST(Number_rabies AS DECIMAL(15,2)), 12) as monthly_rate,
+    calculate_disease_rate(CAST(Number_rabies AS DECIMAL(15,2)), 4) as quarterly_rate,
+    calculate_disease_rate(CAST(Number_rabies AS DECIMAL(15,2)), 2) as half_year_rate
+FROM infectious_cases
+WHERE Number_rabies IS NOT NULL 
+    AND Number_rabies != ''
+    AND Number_rabies REGEXP '^[0-9]+\.?[0-9]*$'
+LIMIT 20;
+
+SELECT 
+    'Original table' as table_name,
+    COUNT(*) as record_count 
+FROM infectious_cases
+
+UNION ALL
+
+SELECT 
+    'Normalized disease_cases' as table_name,
+    COUNT(*) as record_count 
+FROM disease_cases
+
+UNION ALL
+
+SELECT 
+    'Countries' as table_name,
+    COUNT(*) as record_count 
+FROM countries;
